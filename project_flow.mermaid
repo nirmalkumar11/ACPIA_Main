@@ -1,0 +1,31 @@
+flowchart TD
+    A([Public Dashboard<br/>Complaint Submitted]) --> B[Risk Assessment Agent<br/>extracts facts + scores risk 0-100]
+
+    B --> C{Priority?}
+
+    C -->|URGENT| D[Alert Officers Immediately]
+    C -->|STANDARD| E
+
+    D -.background continues.-> E[Evidence Collection Agent<br/>searches similar cases, missing-child<br/>registry, and police FIRs]
+
+    E --> F[Entity Linking Agent<br/>finds shared suspects, phone numbers,<br/>addresses across cases]
+
+    F --> G[Summarization Agent<br/>writes investigation-ready report]
+
+    G --> H{Final Disposition}
+
+    H -->|URGENT| I([Investigator Dashboard<br/>surfaced at top of case list])
+    H -->|STANDARD| J([Stored in Database<br/>for review])
+
+    D --> I
+
+    classDef urgent fill:#EA4335,stroke:#B0271C,color:#fff
+    classDef standard fill:#34A853,stroke:#1E7E34,color:#fff
+    classDef agent fill:#4285F4,stroke:#2A5DB0,color:#fff
+    classDef endpoint fill:#5F6368,stroke:#3C4043,color:#fff
+
+    class B,E,F,G agent
+    class D urgent
+    class I urgent
+    class J standard
+    class A,H endpoint

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Report a Concern — Child Protection</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #10141a; --panel: #171c24; --panel-alt: #1d2430; --border: #2a3341;
+    --text: #e7eaef; --text-muted: #8b94a3; --teal: #3fa98f; --red: #d9503f; --gold: #d8a63d;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  .emergency-banner{
+    background:rgba(217,80,63,0.12); border-bottom:1px solid rgba(217,80,63,0.35);
+    color:#f0b3a8; padding:12px 20px; text-align:center; font-size:13.5px;
+  }
+  .emergency-banner strong{ color:var(--red); }
+
+  header{ padding:36px 20px 10px; text-align:center; }
+  header h1{ font-family:'IBM Plex Mono', monospace; font-size:22px; letter-spacing:0.02em; margin:0 0 8px; }
+  header p{ color:var(--text-muted); font-size:14px; max-width:520px; margin:0 auto; line-height:1.6; }
+
+  main{ max-width:600px; margin:0 auto; padding:24px 20px 80px; }
+  .panel{ background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:24px; }
+
+  .field{ margin-bottom:18px; }
+  .field-row{ display:flex; gap:14px; }
+  .field-row .field{ flex:1; }
+
+  label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;
+  }
+  label .optional{ text-transform:none; letter-spacing:0; opacity:0.7; }
+
+  input[type="text"], input[type="date"], select, textarea{
+    width:100%; background:var(--panel-alt); border:1px solid var(--border); border-radius:4px;
+    color:var(--text); font-family:'IBM Plex Sans', sans-serif; font-size:14px; padding:11px 12px;
+  }
+  input:focus, select:focus, textarea:focus{ outline:1px solid var(--teal); }
+  textarea{ min-height:150px; line-height:1.55; resize:vertical; }
+
+  select{ appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b94a3'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 12px center;
+  }
+
+  .section-title{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--gold); margin:26px 0 14px; padding-top:18px; border-top:1px solid var(--border);
+  }
+  .section-title:first-of-type{ margin-top:0; padding-top:0; border-top:none; }
+
+  .helper-text{ font-size:12.5px; color:var(--text-muted); margin-top:8px; line-height:1.5; }
+
+  .checkbox-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .checkbox-row input[type="checkbox"]{ width:16px; height:16px; accent-color:var(--teal); }
+  .checkbox-row label{ margin:0; text-transform:none; font-size:13.5px; font-family:'IBM Plex Sans', sans-serif; letter-spacing:0; color:var(--text); }
+
+  #reporter-fields{ display:none; }
+  #reporter-fields.visible{ display:block; }
+
+  button{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; letter-spacing:0.06em; text-transform:uppercase;
+    background:var(--teal); color:#0c1512; border:none; border-radius:4px; padding:14px 20px; cursor:pointer;
+    margin-top:8px; width:100%;
+  }
+  button:disabled{ background:#3a4453; color:var(--text-muted); cursor:wait; }
+
+  .error-text{ color:var(--red); font-size:13px; margin-top:10px; display:none; }
+
+  .confirmation{ display:none; text-align:center; padding:20px 0; }
+  .confirmation .check{
+    width:46px; height:46px; border-radius:50%; background:rgba(63,169,143,0.15);
+    border:1px solid rgba(63,169,143,0.4); color:var(--teal); font-size:22px;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
+  }
+  .confirmation h2{ font-size:17px; margin:0 0 10px; }
+  .confirmation p{ color:var(--text-muted); font-size:13.5px; line-height:1.6; max-width:400px; margin:0 auto; }
+  .reference-box{
+    font-family:'IBM Plex Mono', monospace; font-size:20px; letter-spacing:0.1em;
+    background:var(--panel-alt); border:1px solid var(--border); border-radius:4px;
+    padding:14px; margin:18px auto; max-width:220px; color:var(--gold);
+  }
+  .new-report-btn{ background:transparent; border:1px solid var(--border); color:var(--text-muted); margin-top:22px; }
+
+  footer{ text-align:center; font-size:11.5px; color:var(--text-muted); padding:20px; }
+
+  .api-config{ margin-bottom:16px; }
+  .api-config input{
+    background:var(--panel-alt); border:1px solid var(--border); border-radius:4px;
+    color:var(--text-muted); font-family:'IBM Plex Mono', monospace; font-size:11.5px; padding:8px 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="emergency-banner">
+  <strong>If a child is in immediate danger, contact your local emergency services now.</strong>
+  This form is for reporting concerns for investigation — it is not monitored in real time.
+</div>
+
+<header>
+  <h1>Report a Child Protection Concern</h1>
+  <p>
+    Fill in as much as you can. Only the description is required — leave anything else blank if
+    you don't know it. Every report is reviewed by a person.
+  </p>
+</header>
+
+<main>
+  <div class="panel">
+    <div id="form-state">
+      <div class="api-config">
+        <label>Backend URL <span class="optional">(optional)</span></label>
+        <input id="api-base" type="text" placeholder="leave blank to use this same site" />
+      </div>
+
+      <div class="section-title">The Concern</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="concern-type">Type of concern</label>
+          <select id="concern-type">
+            <option value="">Not sure / other</option>
+            <option value="Missing Child">Missing child</option>
+            <option value="Abuse">Abuse</option>
+            <option value="Neglect">Neglect</option>
+            <option value="Trafficking">Trafficking</option>
+            <option value="Cyber Exploitation">Cyber exploitation</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="incident-date">Date/time observed <span class="optional">(optional)</span></label>
+          <input id="incident-date" type="text" placeholder="e.g. 3 days ago, or a date" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="location">Location</label>
+        <input id="location" type="text" placeholder="e.g. Anna Nagar, Chennai" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="child-name">Child's name <span class="optional">(optional)</span></label>
+          <input id="child-name" type="text" placeholder="Leave blank if unknown" />
+        </div>
+        <div class="field">
+          <label for="child-age">Child's approximate age <span class="optional">(optional)</span></label>
+          <input id="child-age" type="text" placeholder="e.g. around 10" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="complaint-text">Describe what you observed</label>
+        <textarea id="complaint-text" placeholder="Include anything that might help — what you saw, who else was involved, and any other details..."></textarea>
+      </div>
+
+      <div class="section-title">About You</div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="anonymous-check" checked />
+        <label for="anonymous-check">Report anonymously (recommended)</label>
+      </div>
+
+      <div id="reporter-fields">
+        <div class="field-row">
+          <div class="field">
+            <label for="reporter-name">Your name</label>
+            <input id="reporter-name" type="text" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="reporter-contact">Phone or email</label>
+            <input id="reporter-contact" type="text" placeholder="In case investigators need to follow up" />
+          </div>
+        </div>
+      </div>
+
+      <button id="submit-btn">Submit report</button>
+      <div class="error-text" id="error-text"></div>
+    </div>
+
+    <div class="confirmation" id="confirmation-state">
+      <div class="check">✓</div>
+      <h2>Report received</h2>
+      <p>Thank you for speaking up. Your report has been logged and will be reviewed by an investigator. Please save your reference number below.</p>
+      <div class="reference-box mono" id="reference-number">—</div>
+      <p style="font-size:12px;">If the situation is urgent or changes, please contact local authorities directly rather than waiting for a response here.</p>
+      <button class="new-report-btn" id="new-report-btn">File another report</button>
+    </div>
+  </div>
+</main>
+
+<footer>This system supports human investigators — every report is reviewed by a person.</footer>
+
+<script>
+const apiBaseInput = document.getElementById('api-base');
+const submitBtn = document.getElementById('submit-btn');
+const complaintText = document.getElementById('complaint-text');
+const concernType = document.getElementById('concern-type');
+const incidentDate = document.getElementById('incident-date');
+const locationInput = document.getElementById('location');
+const childName = document.getElementById('child-name');
+const childAge = document.getElementById('child-age');
+const anonymousCheck = document.getElementById('anonymous-check');
+const reporterFields = document.getElementById('reporter-fields');
+const reporterName = document.getElementById('reporter-name');
+const reporterContact = document.getElementById('reporter-contact');
+const errorText = document.getElementById('error-text');
+const formState = document.getElementById('form-state');
+const confirmationState = document.getElementById('confirmation-state');
+const referenceNumber = document.getElementById('reference-number');
+const newReportBtn = document.getElementById('new-report-btn');
+
+function apiBase(){
+  const v = apiBaseInput.value.trim();
+  return v ? v.replace(/\/$/, '') : '';
+}
+
+anonymousCheck.addEventListener('change', () => {
+  reporterFields.classList.toggle('visible', !anonymousCheck.checked);
+});
+
+submitBtn.addEventListener('click', async () => {
+  const text = complaintText.value.trim();
+  errorText.style.display = 'none';
+  if(!text){
+    errorText.textContent = 'Please describe what you observed before submitting.';
+    errorText.style.display = 'block';
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting…';
+
+  const payload = {
+    description: text,
+    concern_type: concernType.value || null,
+    incident_date: incidentDate.value.trim() || null,
+    location: locationInput.value.trim() || null,
+    child_name: childName.value.trim() || null,
+    child_age: childAge.value.trim() || null,
+    anonymous: anonymousCheck.checked,
+    reporter_name: anonymousCheck.checked ? null : (reporterName.value.trim() || null),
+    reporter_contact: anonymousCheck.checked ? null : (reporterContact.value.trim() || null),
+  };
+
+  try{
+    const res = await fetch(apiBase() + '/api/complaints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error('Request failed: ' + res.status);
+    const result = await res.json();
+
+    referenceNumber.textContent = result.reference_id || '—';
+    formState.style.display = 'none';
+    confirmationState.style.display = 'block';
+  }catch(err){
+    errorText.textContent = 'Something went wrong submitting your report. Please try again in a moment.';
+    errorText.style.display = 'block';
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit report';
+  }
+});
+
+newReportBtn.addEventListener('click', () => {
+  complaintText.value = ''; concernType.value = ''; incidentDate.value = '';
+  locationInput.value = ''; childName.value = ''; childAge.value = '';
+  anonymousCheck.checked = true; reporterFields.classList.remove('visible');
+  reporterName.value = ''; reporterContact.value = '';
+  confirmationState.style.display = 'none';
+  formState.style.display = 'block';
+});
+</script>
+
+</body>
+</html>

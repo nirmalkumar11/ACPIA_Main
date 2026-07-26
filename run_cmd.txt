@@ -1,0 +1,7 @@
+create venv - python3.11 -m venv .venv,
+activate it - source .venv/bin/activate,
+install requirements.txt - pip install -r requirements.txt,
+set gemini api key - export GOOGLE_API_KEY="your_api_key"
+run agent- python3.11 main.py 
+set admin password - export INVESTIGATOR_TOKEN="admin123"
+run application - uvicorn api_server:app --reload --port 8000
